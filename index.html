@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZeroSplit - 여행·모임 경비 최소 송금 정산기</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- 상단 네비게이션 -->
+    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="#">
+                <span class="brand-icon text-white rounded-3 fs-5">
+                    <i class="bi bi-receipt-cutoff"></i>
+                </span>
+                <div>
+                    <span class="fs-5">ZeroSplit</span>
+                    <span class="badge bg-success bg-opacity-10 text-success ms-1 fw-semibold"
+                        style="font-size: 0.72rem;">부분 정산 & 최소 송금</span>
+                </div>
+            </a>
+
+            <div class="d-flex gap-2">
+                <button id="demoBtn" type="button" class="btn btn-warning fw-semibold rounded-pill px-3 shadow-sm">
+                    <i class="bi bi-magic me-1"></i> 샘플 데이터 채우기
+                </button>
+                <button id="resetAllBtn" type="button" class="btn btn-outline-secondary rounded-pill px-3">
+                    초기화
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 메인 컨테이너 -->
+    <main class="container my-4 my-md-5">
+        <div class="text-center mb-4">
+            <h1 class="h3 fw-bold mb-2">복잡하게 얽힌 모임 경비, 가장 적은 송금으로 한 번에!</h1>
+            <p class="text-secondary mb-0">결제한 사람과 실제 참여한 인원만 체크하면 최소 송금 경로와 카톡 공유 영수증을 만들어 드립니다.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- 좌측: 참여자 등록 & 결제 내역 입력 -->
+            <div class="col-lg-6">
+
+                <!-- 1. 참여자 관리 카드 -->
+                <div class="card shadow-sm p-4 mb-4">
+                    <h2 class="h5 fw-bold mb-3"><i class="bi bi-people-fill text-success me-2"></i>1. 참여자 등록</h2>
+                    <form id="memberForm" class="input-group mb-3">
+                        <input type="text" id="memberNameInput" class="form-control" placeholder="이름 입력 (예: 철수)"
+                            maxlength="10" required>
+                        <button class="btn btn-success fw-semibold px-4" type="submit">추가</button>
+                    </form>
+                    <div id="memberList" class="d-flex flex-wrap gap-2">
+                        <!-- 참여자 뱃지 동적 생성 -->
+                    </div>
+                    <div id="memberEmptyMsg" class="text-muted small mt-1">정산할 인원을 2명 이상 추가해 주세요.</div>
+                </div>
+
+                <!-- 2. 결제 내역 추가 카드 -->
+                <div class="card shadow-sm p-4 mb-4">
+                    <h2 class="h5 fw-bold mb-3"><i class="bi bi-credit-card-2-front-fill text-success me-2"></i>2. 결제 내역
+                        추가</h2>
+                    <form id="expenseForm">
+                        <div class="row g-2 mb-3">
+                            <div class="col-sm-7">
+                                <label for="expenseTitle" class="form-label small fw-semibold">항목명</label>
+                                <input type="text" id="expenseTitle" class="form-control"
+                                    placeholder="예: 펜션 숙소비, 저녁 바베큐" required>
+                            </div>
+                            <div class="col-sm-5">
+                                <label for="expenseAmount" class="form-label small fw-semibold">금액 (원)</label>
+                                <input type="number" id="expenseAmount" class="form-control" placeholder="예: 120000"
+                                    min="10" step="10" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="payerSelect" class="form-label small fw-semibold">결제한 사람</label>
+                            <select id="payerSelect" class="form-select" required>
+                                <option value="">참여자를 먼저 등록하세요</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small fw-semibold mb-0">함께 쓴 사람 (부분 정산 체크)</label>
+                                <button type="button" id="selectAllConsumersBtn"
+                                    class="btn btn-link btn-sm p-0 text-decoration-none text-success">전체 선택</button>
+                            </div>
+                            <div id="consumerCheckboxes" class="p-3 bg-light rounded-3 border d-flex flex-wrap gap-3">
+                                <span class="text-muted small">참여자를 등록하면 선택할 수 있습니다.</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 fw-bold py-2">
+                            <i class="bi bi-plus-circle me-1"></i> 정산 내역에 추가하기
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 3. 등록된 결제 내역 리스트 -->
+                <div class="card shadow-sm p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h6 fw-bold mb-0"><i class="bi bi-list-check text-success me-2"></i>등록된 결제 내역 (<span
+                                id="expenseCount">0</span>건)</h2>
+                        <span class="fw-bold text-success" id="totalExpenseBadge">총 0원</span>
+                    </div>
+                    <div id="expenseList" class="list-group list-group-flush">
+                        <div class="text-center text-muted small py-4">아직 등록된 결제 내역이 없습니다.</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 우측: 최소 송금 결과 & 카톡 영수증 -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm p-4 h-100">
+
+                    <!-- 상단 요약 배너 -->
+                    <div class="summary-banner p-4 mb-4 shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="opacity-75 small fw-semibold">총 사용 경비</span>
+                            <span class="badge bg-white text-success fw-bold" id="transferCountBadge">송금 0건</span>
+                        </div>
+                        <div class="display-6 fw-bold mb-1" id="summaryTotal">0원</div>
+                        <div class="small opacity-75" id="summarySub">참여 인원 0명 · 결제 항목 0건</div>
+                    </div>
+
+                    <!-- 최소 송금 안내 -->
+                    <div class="mb-4">
+                        <h2 class="h5 fw-bold mb-3"><i class="bi bi-arrow-left-right text-success me-2"></i>최소 송금 경로 안내
+                        </h2>
+                        <div id="transferList" class="d-flex flex-column gap-2">
+                            <div class="alert alert-light border text-center text-muted small mb-0">
+                                결제 내역을 추가하면 가장 적은 송금 횟수로 정리해 드립니다.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 개인별 정산 상세 -->
+                    <div class="mb-4">
+                        <h3 class="h6 fw-bold mb-2 text-secondary">개인별 정산 차액 (낸 돈 - 쓸 돈)</h3>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>이름</th>
+                                        <th class="text-end">낸 금액</th>
+                                        <th class="text-end">부담 금액</th>
+                                        <th class="text-end">정산 차액</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="balanceTableBody">
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted small py-3">데이터가 없습니다.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 카톡 공유용 영수증 미리보기 & 복사 -->
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-secondary"><i
+                                    class="bi bi-chat-dots-fill text-warning me-1"></i>단톡방 공유용 영수증</span>
+                            <button id="copyReceiptBtn" type="button"
+                                class="btn btn-sm btn-dark fw-semibold rounded-pill px-3">
+                                <i class="bi bi-clipboard me-1"></i> 카톡 공유용 텍스트 복사
+                            </button>
+                        </div>
+                        <pre id="receiptPreview" class="receipt-box p-3 mb-0">정산 내역을 입력하면 공유용 영수증이 생성됩니다.</pre>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 복사 완료 알림 토스트 -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="copyToast" class="toast align-items-center text-bg-dark border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>단톡방 공유용 정산 내역이 복사되었습니다!
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

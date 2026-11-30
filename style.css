@@ -1,0 +1,58 @@
+body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f4f7f6;
+    color: #1e293b;
+}
+
+.brand-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #0f766e 0%, #10b981 100%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card {
+    border: none;
+    border-radius: 1rem;
+}
+
+.summary-banner {
+    background: linear-gradient(135deg, #0f766e 0%, #10b981 100%);
+    color: #ffffff;
+    border-radius: 1rem;
+}
+
+.member-chip {
+    background-color: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    font-weight: 600;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.transfer-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #10b981;
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+}
+
+.receipt-box {
+    background-color: #fffbeb;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 0.75rem;
+    font-family: 'Pretendard', monospace;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: #334155;
+    white-space: pre-wrap;
+    max-height: 210px;
+    overflow-y: auto;
+}
